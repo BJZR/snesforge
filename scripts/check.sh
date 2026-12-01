@@ -2,9 +2,12 @@
 #
 # Run the checks that CI runs locally.
 #
-#   scripts/check.sh              fmt --check, clippy, tests
+#   scripts/check.sh              fmt --check, clippy, tests, JNI check
 #   scripts/check.sh --fix        format, then clippy and tests
 #   scripts/check.sh --no-clippy  skip clippy
+#
+# The Android JNI crate is checked last when android/jni exists, since it is
+# outside the Cargo workspace and would otherwise drift silently.
 #
 set -euo pipefail
 
@@ -17,7 +20,7 @@ RUN_CLIPPY=1
 for arg in "$@"; do
   case "$arg" in
     -h|--help)
-      sed -n '3,8p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+      sed -n '3,11p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     --fix)
@@ -50,5 +53,10 @@ fi
 
 printf '==> cargo test\n'
 cargo test --workspace
+
+if [ -d android/jni ]; then
+  printf '==> cargo check (android/jni)\n'
+  cargo check --quiet --manifest-path android/jni/Cargo.toml
+fi
 
 printf '\nAll checks passed.\n'
