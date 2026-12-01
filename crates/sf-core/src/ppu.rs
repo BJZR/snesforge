@@ -182,9 +182,9 @@ impl Ppu {
         let a = (addr & 0x3F) as usize;
         match a {
             0x38 => {
-                let i = self.oam_addr as usize & 0x1FF;
+                let i = (self.oam_addr as usize) % 0x220;
                 let v = self.oam[i];
-                self.oam_addr = (self.oam_addr + 1) & 0x3FF;
+                self.oam_addr = (self.oam_addr + 1) % 0x220;
                 v
             }
             0x39 => {
