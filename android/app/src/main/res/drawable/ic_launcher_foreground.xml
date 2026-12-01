@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- controller body -->
+    <path
+        android:fillColor="#1C2233"
+        android:pathData="M30,36 H78 C88,36 96,44 96,54 V68 C96,76 90,82 82,82 C76,82 72,79 69,74 L66,69 H42 L39,74 C36,79 32,82 26,82 C18,82 12,76 12,68 V54 C12,44 20,36 30,36 Z"
+        android:strokeColor="#8FB0FF"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.2" />
+
+    <!-- d-pad -->
+    <path
+        android:fillColor="#E4EBFB"
+        android:pathData="M27,53 H35 V45 H43 V53 H51 V61 H43 V69 H35 V61 H27 Z" />
+
+    <!-- face buttons -->
+    <path
+        android:fillColor="#8FB0FF"
+        android:pathData="M74,52m-4.5,0a4.5,4.5 0,1 0,9 0a4.5,4.5 0,1 0,-9 0" />
+    <path
+        android:fillColor="#B58CFF"
+        android:pathData="M86,64m-4.5,0a4.5,4.5 0,1 0,9 0a4.5,4.5 0,1 0,-9 0" />
+    <path
+        android:fillColor="#8FB0FF"
+        android:pathData="M74,76m-4.5,0a4.5,4.5 0,1 0,9 0a4.5,4.5 0,1 0,-9 0" />
+    <path
+        android:fillColor="#B58CFF"
+        android:pathData="M62,64m-4.5,0a4.5,4.5 0,1 0,9 0a4.5,4.5 0,1 0,-9 0" />
+
+    <!-- stylised S -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M57,54 C53,54 51,56 51,58 C51,60 53,61 57,62 C61,63 63,64 63,66 C63,68 61,70 57,70"
+        android:strokeAlpha="0.55"
+        android:strokeColor="#EEF1F8"
+        android:strokeLineCap="round"
+        android:strokeWidth="2" />
+</vector>

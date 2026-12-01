@@ -1,0 +1,373 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  linux:
+    name: Linux x86_64
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libasound2-dev \
+            libudev-dev \
+            libxkbcommon-dev \
+            libwayland-dev \
+            libx11-xcb-dev \
+            libxcursor-dev \
+            libxrandr-dev \
+            libxi-dev \
+            libgl1-mesa-dev \
+            file \
+            wget \
+            zsync
+
+      - name: Build release binaries
+        run: cargo build --release -p sf-frontend -p sf-cli
+
+      - name: Package AppImage
+        env:
+          VERSION: ${{ github.ref_name }}
+          ARCH: x86_64
+        run: bash packaging/build-appimage.sh
+
+      - name: Package portable tarball
+        env:
+          VERSION: ${{ github.ref_name }}
+          ARCH: x86_64
+        run: |
+          set -euo pipefail
+          VERSION="${VERSION#v}"
+          NAME="snesforge-${VERSION}-linux-${ARCH}"
+          STAGE="dist/${NAME}"
+          FOUND=0
+
+          mkdir -p "$STAGE"
+          for bin in snesforge snesforge-cli; do
+            if [ -f "target/release/${bin}" ]; then
+              cp "target/release/${bin}" "$STAGE/"
+              FOUND=1
+            else
+              echo "::warning title=Missing binary::target/release/${bin} was not built; omitting it from the tarball"
+            fi
+          done
+
+          if [ -f LICENSE ]; then
+            cp LICENSE "$STAGE/LICENSE"
+          else
+            echo "::warning title=Missing LICENSE::No LICENSE file at the repository root; the package will omit it"
+          fi
+
+          if [ -f README.md ]; then
+            cp README.md "$STAGE/README.md"
+          fi
+
+          if [ "$FOUND" -eq 1 ]; then
+            tar -C dist -czf "dist/${NAME}.tar.gz" "$NAME"
+            rm -rf "$STAGE"
+            echo "Created dist/${NAME}.tar.gz"
+          else
+            echo "::warning title=Empty package::No Linux binaries were available; skipping the tarball"
+            rm -rf "$STAGE"
+          fi
+
+      - name: Upload Linux assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: snesforge-linux-x86_64
+          path: dist/*
+          if-no-files-found: warn
+          retention-days: 7
+
+  windows:
+    name: Windows x86_64
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build release binaries
+        run: cargo build --release -p sf-frontend -p sf-cli
+
+      - name: Package executable and portable zip
+        env:
+          VERSION: ${{ github.ref_name }}
+          ARCH: x86_64
+        run: bash packaging/build-windows.sh
+
+      - name: Upload Windows assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: snesforge-windows-x86_64
+          path: dist/*
+          if-no-files-found: warn
+          retention-days: 7
+
+  macos:
+    name: macOS ${{ matrix.arch }}
+    runs-on: macos-14
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-apple-darwin
+            arch: aarch64
+          - target: x86_64-apple-darwin
+            arch: x86_64
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build release binaries
+        run: cargo build --release --target "${{ matrix.target }}" -p sf-frontend -p sf-cli
+
+      - name: Package disk image
+        env:
+          VERSION: ${{ github.ref_name }}
+          ARCH: ${{ matrix.arch }}
+          TARGET: ${{ matrix.target }}
+        run: bash packaging/build-dmg.sh
+
+      - name: Upload macOS assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: snesforge-macos-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: warn
+          retention-days: 7
+
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # The Android port is optional for a given tag. A failure here must not
+    # prevent the desktop release from being published.
+    continue-on-error: true
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK
+        run: |
+          yes | sdkmanager --install "ndk;26.1.10909125" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/26.1.10909125" >> "$GITHUB_ENV"
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: android/jni -> target
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Generate Gradle wrapper
+        working-directory: android
+        run: gradle wrapper --gradle-version 8.9
+
+      - name: Build release APK
+        working-directory: android
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: ./gradlew --no-daemon assembleRelease
+
+      - name: Collect APK
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p dist
+          APK="$(find android/app/build/outputs/apk -type f -name '*.apk' | head -n 1)"
+          if [ -n "$APK" ]; then
+            cp "$APK" "dist/snesforge-${VERSION}-android-arm64-v8a.apk"
+            echo "Collected $APK"
+          else
+            echo "::warning title=Missing APK::Gradle completed but produced no APK"
+          fi
+
+      - name: Upload Android assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: snesforge-android
+          path: dist/*
+          if-no-files-found: warn
+          retention-days: 7
+
+  wasm:
+    name: WebAssembly build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    continue-on-error: true
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: crates/sf-wasm -> target
+
+      - name: Install wasm-pack
+        run: cargo install wasm-pack --locked
+
+      - name: Build web player
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          VERSION="${VERSION#v}"
+          if [ ! -f crates/sf-wasm/Cargo.toml ]; then
+            echo "::warning title=Missing WASM crate::crates/sf-wasm/Cargo.toml does not exist; skipping the web build"
+            exit 0
+          fi
+
+          mkdir -p dist
+          wasm-pack build crates/sf-wasm \
+            --target web \
+            --release \
+            --out-dir "$GITHUB_WORKSPACE/dist/wasm/pkg"
+
+          cd dist/wasm
+          zip -r "../snesforge-${VERSION}-web-wasm.zip" pkg
+          cd ../..
+          rm -rf dist/wasm
+          echo "Created dist/snesforge-${VERSION}-web-wasm.zip"
+
+      - name: Upload web assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: snesforge-wasm
+          path: dist/*
+          if-no-files-found: warn
+          retention-days: 7
+
+  publish:
+    name: Publish GitHub release
+    # Run even when an optional platform failed; publish whatever was built.
+    needs:
+      - linux
+      - windows
+      - macos
+      - android
+      - wasm
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Download packaged assets
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: snesforge-*
+          path: dist
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS.txt
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cd dist
+
+          if find . -maxdepth 1 -type f ! -name 'SHA256SUMS.txt' -print -quit | grep -q .; then
+            find . -maxdepth 1 -type f ! -name 'SHA256SUMS.txt' -printf '%f\n' \
+              | LC_ALL=C sort \
+              | while IFS= read -r file; do sha256sum "$file"; done \
+              > SHA256SUMS.txt
+            echo "Generated checksums:"
+            cat SHA256SUMS.txt
+          else
+            echo "::warning title=No assets::No platform produced an artifact; publishing a release with checksums only"
+            : > SHA256SUMS.txt
+          fi
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: snesforge ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          make_latest: true
+          fail_on_unmatched_files: false
+          files: |
+            dist/*
+          body: |
+            snesforge ${{ github.ref_name }}.
+
+            Download the package for your platform:
+            - Linux: AppImage or portable tar.gz
+            - Windows: executable or portable zip
+            - macOS: disk image (Apple silicon and Intel)
+            - Android: APK, when the Android port builds for this tag
+            - Web: WASM build zip, when the web player builds for this tag
+
+            Verify downloads against `SHA256SUMS.txt` before running them.
+            Builds are not code-signed yet, so the operating system may show a
+            first-launch warning.
+
+            No ROMs or copyrighted game data are included. snesforge is an
+            emulator only. Licensed under GPL-3.0-or-later.

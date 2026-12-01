@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>snesforge - a SNES emulator with a native recompiler</title>
+  <meta name="description" content="snesforge is a SNES emulator written in Rust with a native block recompiler. Readable core, native speed. Linux, Windows, macOS, Android and web.">
+  <meta name="theme-color" content="#0a0c11">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="snesforge">
+  <meta property="og:description" content="A SNES emulator with a native recompiler - the core you can read, the speed you expect.">
+  <meta property="og:url" content="https://github.com/BJZR/snesforge">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="snesforge home">
+        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="brand-grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#8fb0ff"/>
+              <stop offset="1" stop-color="#b58cff"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="44" height="44" rx="11" fill="#141824" stroke="url(#brand-grad)" stroke-width="2"/>
+          <path d="M15 17h18a5 5 0 0 1 5 5v7a5 5 0 0 1-9 3l-2-3H21l-2 3a5 5 0 0 1-9-3v-7a5 5 0 0 1 5-5Z" fill="url(#brand-grad)" opacity=".18"/>
+          <path d="M15 17h18a5 5 0 0 1 5 5v7a5 5 0 0 1-9 3l-2-3H21l-2 3a5 5 0 0 1-9-3v-7a5 5 0 0 1 5-5Z" fill="none" stroke="url(#brand-grad)" stroke-width="1.8"/>
+          <circle cx="17.5" cy="23" r="2.4" fill="#dbe4ff"/>
+          <circle cx="31" cy="22" r="1.5" fill="#dbe4ff"/>
+          <circle cx="35" cy="26" r="1.5" fill="#dbe4ff"/>
+          <circle cx="31" cy="30" r="1.5" fill="#dbe4ff"/>
+          <circle cx="27" cy="26" r="1.5" fill="#dbe4ff"/>
+        </svg>
+        <span>snesforge</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="sr-only">Open menu</span>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+          <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <a href="#features">Features</a>
+        <a href="#download">Download</a>
+        <a href="#controls">Controls</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="#faq">FAQ</a>
+        <a class="nav-cta" href="#download">Get snesforge</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="wrap hero-inner">
+        <p class="eyebrow">Open source <span class="dot" aria-hidden="true"></span> GPL-3.0-or-later <span class="dot" aria-hidden="true"></span> Rust</p>
+        <h1>A SNES emulator with a <span class="grad-text">native recompiler</span></h1>
+        <p class="tagline">The core you can read, the speed you expect.</p>
+        <p class="lede">
+          snesforge runs Super Nintendo software with a clean, documented emulation core and a
+          static recompiler that turns 65816 code into C99 you can read, compile and inspect. No
+          BIOS files, no bundled games, no telemetry.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#download">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Download for your platform
+          </a>
+          <a class="btn" href="https://github.com/BJZR/snesforge" rel="noopener">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7m12 5.2v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.7 4.7 0 0 0-1.3-3.3 4.4 4.4 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.8 3.2 5.8 3.5 5.8 3.5a4.4 4.4 0 0 0-.1 3.2A4.7 4.7 0 0 0 4.4 10c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2v3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            View source
+          </a>
+          <a class="btn btn-ghost" href="play/">Web player</a>
+        </div>
+        <p class="hero-meta">
+          Latest release: <span class="pill" data-release-version>checking</span>
+          <span class="hero-meta-sep" aria-hidden="true">/</span>
+          <span data-release-date>loading release data</span>
+        </p>
+      </div>
+    </section>
+
+    <section id="features" class="section" aria-labelledby="features-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Features</p>
+          <h2 id="features-title">Built like software you can audit</h2>
+          <p>Every subsystem is a separate crate with a defined boundary. Nothing depends on the
+            recompiler: it consumes the same cartridge image and instruction table as the
+            interpreter, so the two stay in sync.</p>
+        </div>
+
+        <ul class="feature-grid">
+          <li class="feature">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d="M4 7h4l3 5-3 5H4m16-10h-4l-3 5 3 5h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <h3>Static recompiler</h3>
+            <p>65816 basic blocks are discovered from the reset vector and emitted as labelled
+              C99: arithmetic, loads, stores and branches become native code, everything else
+              calls back into the interpreter. The output compiles with any C compiler. An x86-64
+              block cache that reuses the same translation is on the roadmap.</p>
+          </li>
+          <li class="feature">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <h3>65816 CPU</h3>
+            <p>Full instruction set including decimal mode, variable accumulator and index widths,
+              interrupts and the 24-bit address bus. Timing is tracked per instruction so DMA,
+              HDMA and raster effects stay in step.</p>
+          </li>
+          <li class="feature">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 21h8m-4-4v4M7 9h4m-2-2v4m6 0h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <h3>PPU and video output</h3>
+            <p>Background modes 0 to 7, Mode 7 affine transforms, 16x16 characters, sprites with
+              priority and flips, mosaic, brightness and per-scanline rendering so HDMA scroll
+              splits and gradients land on the right line.</p>
+          </li>
+          <li class="feature">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d="M4 14V9m4 7V8m4 9V6m4 9V9m4 5v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </span>
+            <h3>SPC700 and DSP audio</h3>
+            <p>The current build implements the APU port protocol and the IPL handshake so games
+              boot and their sound drivers initialise. The SPC700 core, BRR decoding and the DSP
+              mixer are the next milestone; until they land the mixer stays silent.</p>
+          </li>
+          <li class="feature">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 17a3 3 0 0 1 3-3h11M9 7h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <h3>Cartridge mapping and SRAM</h3>
+            <p>LoROM, HiROM and ExHiROM mapping, 512-byte copier header detection for
+              <code>.smc</code> files, battery-backed SRAM persisted to disk, and clean errors for
+              unsupported or truncated images.</p>
+          </li>
+          <li class="feature">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d="M12 3v12m0 0 4-4m-4 4-4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <h3>Save states</h3>
+            <p>Versioned snapshots of CPU, PPU, APU, DMA, WRAM, VRAM and cartridge RAM. Save and
+              load with F5 and F8; states are rejected cleanly when the format version does not
+              match.</p>
+          </li>
+          <li class="feature">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d="M7 8h10a4 4 0 0 1 4 4v4a3 3 0 0 1-5 2l-2-2h-4l-2 2a3 3 0 0 1-5-2v-4a4 4 0 0 1 4-4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12v2m-1-1h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="12" r="1" fill="currentColor"/><circle cx="18" cy="14" r="1" fill="currentColor"/></svg>
+            </span>
+            <h3>Keyboard input</h3>
+            <p>The desktop window maps the full pad to the keyboard, captures keys only while it
+              has focus, and supports fast-forward, pause and reset without a menu. Gamepad support
+              is on the roadmap.</p>
+          </li>
+          <li class="feature">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d="m8 8-5 4 5 4m8-8 5 4-5 4m-5-11-2 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <h3>Headless CLI</h3>
+            <p>Run frames without a window, benchmark the core, disassemble a ROM and drive the
+              static recompiler from scripts or CI. Useful for regression runs and for measuring
+              the effect of a change.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="download" class="section section-alt" aria-labelledby="download-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Download</p>
+          <h2 id="download-title">Official builds</h2>
+          <p>Release assets are built by GitHub Actions from the tagged source and published on
+            the GitHub releases page. Checksums are attached to every release; verify them before
+            running a build you downloaded.</p>
+          <p class="release-line">
+            <span class="pill" data-release-version>checking</span>
+            <span data-release-date>Loading latest release</span>
+            <a class="quiet-link" href="https://github.com/BJZR/snesforge/releases" rel="noopener">All releases</a>
+          </p>
+        </div>
+
+        <p id="release-status" class="status" role="status" aria-live="polite">Fetching the latest release from GitHub...</p>
+
+        <div id="downloads" class="download-groups" hidden></div>
+
+        <div id="download-fallback" class="fallback" hidden>
+          <h3>Could not load the release list</h3>
+          <p id="fallback-reason">The GitHub API did not respond. Downloads are still available on the releases page.</p>
+          <p class="fallback-actions">
+            <a class="btn btn-primary" href="https://github.com/BJZR/snesforge/releases/latest" rel="noopener">Open the latest release</a>
+            <a class="btn" href="https://github.com/BJZR/snesforge/releases" rel="noopener">Browse all releases</a>
+          </p>
+          <p class="muted small">The unauthenticated GitHub API allows 60 requests per hour per address.
+            This page caches the response for five minutes; reloading later usually restores the list.</p>
+        </div>
+
+        <noscript>
+          <div class="fallback">
+            <h3>JavaScript is disabled</h3>
+            <p>The download list is rendered from the GitHub API. Open the releases page directly
+              to pick the build for your platform.</p>
+            <p><a class="btn btn-primary" href="https://github.com/BJZR/snesforge/releases/latest" rel="noopener">Open the latest release</a></p>
+          </div>
+        </noscript>
+      </div>
+    </section>
+
+    <section id="howto" class="section" aria-labelledby="howto-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">How to run</p>
+          <h2 id="howto-title">Install and start a game</h2>
+          <p>Pick your platform. snesforge does not include ROMs; you need a game image you are
+            legally entitled to use. Replace <code>game.sfc</code> with the path to your file.</p>
+        </div>
+
+        <div class="accordion">
+          <details name="howto" open>
+            <summary><span class="os-tag">Linux</span> AppImage</summary>
+            <div class="details-body">
+              <p>The AppImage is a single executable that bundles the desktop app. It needs FUSE 2
+                for normal operation, which most distributions install by default.</p>
+<pre><code>chmod +x snesforge-*-linux-x86_64.AppImage
+./snesforge-*-linux-x86_64.AppImage game.sfc</code></pre>
+              <p>If FUSE is unavailable, extract and run instead:</p>
+<pre><code>./snesforge-*-linux-x86_64.AppImage --appimage-extract-and-run game.sfc</code></pre>
+              <p>SRAM is written next to the ROM unless you configure a save directory. Save states
+                use the same base name with an <code>.state</code> suffix.</p>
+            </div>
+          </details>
+
+          <details name="howto">
+            <summary><span class="os-tag">Linux</span> Portable tar.gz</summary>
+            <div class="details-body">
+              <p>Use this when you cannot run AppImages, for example on minimal systems or in
+                containers with a mounted X server.</p>
+<pre><code>tar -xzf snesforge-*-linux-x86_64.tar.gz
+cd snesforge-*-linux-x86_64
+./snesforge game.sfc</code></pre>
+              <p>The tarball contains the binary and the GPL license text. It does not install
+                anything outside its own directory.</p>
+            </div>
+          </details>
+
+          <details name="howto">
+            <summary><span class="os-tag">Windows</span> Installer or portable zip</summary>
+            <div class="details-body">
+              <p>The <code>.exe</code> is a self-contained build. The portable zip needs no
+                installation and keeps its configuration beside the executable.</p>
+              <ol>
+                <li>Run <code>snesforge-*-windows-x86_64.exe</code>, or extract the zip and run
+                  <code>snesforge.exe</code>.</li>
+                <li>Windows SmartScreen may warn because builds are not code-signed yet. Choose
+                  <em>More info</em>, then <em>Run anyway</em> only if the SHA-256 matches the
+                  release checksum.</li>
+                <li>Open a ROM from the file menu, or pass it on the command line.</li>
+              </ol>
+<pre><code>snesforge.exe C:\Games\game.sfc</code></pre>
+            </div>
+          </details>
+
+          <details name="howto">
+            <summary><span class="os-tag">macOS</span> Application disk image</summary>
+            <div class="details-body">
+              <p>The disk image contains <code>snesforge.app</code>. Builds are currently unsigned,
+                so Gatekeeper requires a one-time confirmation.</p>
+              <ol>
+                <li>Open the <code>.dmg</code> and drag snesforge to <em>Applications</em>.</li>
+                <li>Control-click the app and choose <em>Open</em>, then confirm. On recent macOS
+                  versions you may need <em>System Settings &gt; Privacy &amp; Security &gt; Open
+                  Anyway</em>.</li>
+                <li>Alternatively remove the quarantine flag from a build you trust:
+                  <code>xattr -dr com.apple.quarantine /Applications/snesforge.app</code></li>
+              </ol>
+              <p>Both Apple silicon and Intel builds are produced; download the one that matches
+                your Mac.</p>
+<pre><code>open -a snesforge --args ~/Games/game.sfc</code></pre>
+            </div>
+          </details>
+
+          <details name="howto">
+            <summary><span class="os-tag">Android</span> APK</summary>
+            <div class="details-body">
+              <p>The Android build embeds the same Rust core through JNI. It targets recent Android
+                versions and supports gamepads over Bluetooth or USB.</p>
+              <ol>
+                <li>Allow installs from your browser or file manager when prompted.</li>
+                <li>Install <code>snesforge-*-android-arm64-v8a.apk</code>.</li>
+                <li>Open snesforge, tap <em>Open ROM</em> and pick a file with the system picker.
+                  No broad storage permission is requested.</li>
+              </ol>
+              <p>If installation is blocked, enable <em>Install unknown apps</em> for the app doing
+                the install. The release also lists the required Android version in its notes.</p>
+            </div>
+          </details>
+
+          <details name="howto">
+            <summary><span class="os-tag">Web</span> Browser player</summary>
+            <div class="details-body">
+              <p>The web player runs the core compiled to WebAssembly. It is only usable when a
+                WASM build has been published next to the player page; if it has not, the page says
+                so and shows the local build command instead of pretending to work.</p>
+              <p><a href="play/">Open the web player</a></p>
+<pre><code>rustup target add wasm32-unknown-unknown
+cargo install wasm-pack
+wasm-pack build crates/sf-wasm --target web --out-dir ../../site/play/pkg</code></pre>
+              <p>Load your own ROM through the file picker. Nothing is uploaded; emulation happens
+                in the browser tab.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="controls" class="section section-alt" aria-labelledby="controls-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Controls</p>
+          <h2 id="controls-title">Default keyboard mapping</h2>
+          <p>These are the defaults in the desktop window. Keys are captured only while the window
+            has focus, so browser and window-manager shortcuts keep working.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="controls-table">
+            <caption class="sr-only">Default controls for snesforge</caption>
+            <thead>
+              <tr><th scope="col">Action</th><th scope="col">Keyboard</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">D-pad</th><td><kbd>Arrow keys</kbd></td></tr>
+              <tr><th scope="row">B</th><td><kbd>Z</kbd></td></tr>
+              <tr><th scope="row">A</th><td><kbd>X</kbd></td></tr>
+              <tr><th scope="row">Y</th><td><kbd>A</kbd></td></tr>
+              <tr><th scope="row">X</th><td><kbd>S</kbd></td></tr>
+              <tr><th scope="row">L / R</th><td><kbd>Q</kbd> / <kbd>W</kbd></td></tr>
+              <tr><th scope="row">Start</th><td><kbd>Enter</kbd></td></tr>
+              <tr><th scope="row">Select</th><td><kbd>Right Shift</kbd></td></tr>
+              <tr><th scope="row">Save state</th><td><kbd>F5</kbd></td></tr>
+              <tr><th scope="row">Load state</th><td><kbd>F8</kbd></td></tr>
+              <tr><th scope="row">Fast-forward (hold)</th><td><kbd>F</kbd></td></tr>
+              <tr><th scope="row">Pause</th><td><kbd>P</kbd></td></tr>
+              <tr><th scope="row">Reset</th><td><kbd>F2</kbd></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted small">Hotkeys are captured only while the emulator window has focus.
+          Browser-level shortcuts remain reserved in the web player.</p>
+      </div>
+    </section>
+
+    <section id="architecture" class="section" aria-labelledby="architecture-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Architecture</p>
+          <h2 id="architecture-title">One core, several frontends</h2>
+          <p>The workspace separates emulation from presentation. The desktop app, the CLI and the
+            Android and web builds all drive the same core, so a fix lands everywhere at once.</p>
+        </div>
+
+        <div class="arch-grid">
+          <div class="crate-list">
+            <h3>Workspace crates</h3>
+            <dl>
+              <div><dt><code>sf-core</code></dt><dd>65816 CPU, PPU, APU, bus, DMA and HDMA, cartridge mapping, SRAM and save states.</dd></div>
+              <div><dt><code>sf-recomp</code></dt><dd>Block discovery and a 65C816 to C99 translator, with interpreter fallback.</dd></div>
+              <div><dt><code>sf-cli</code></dt><dd>Headless runner, benchmark harness and static recompiler driver. Binary: <code>snesforge-cli</code>.</dd></div>
+              <div><dt><code>sf-frontend</code></dt><dd>Desktop app built on minifb. Binary: <code>snesforge</code>.</dd></div>
+              <div><dt><code>sf-wasm</code></dt><dd>WebAssembly bindings for the browser player.</dd></div>
+            </dl>
+          </div>
+
+          <div class="pipeline-wrap">
+            <h3>Frame pipeline</h3>
+            <ol class="pipeline">
+              <li><span class="pipe-step">ROM image</span><span class="pipe-note">header detection, mapping</span></li>
+              <li><span class="pipe-step">Bus and cartridge</span><span class="pipe-note">LoROM / HiROM / ExHiROM, SRAM</span></li>
+              <li><span class="pipe-step">65816</span><span class="pipe-note">interpreter, static recompiler alongside</span></li>
+              <li><span class="pipe-step">PPU and APU</span><span class="pipe-note">scanline timing, DMA and HDMA</span></li>
+              <li><span class="pipe-step">Frontend</span><span class="pipe-note">video, input, save states</span></li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="bench">
+          <h3>Benchmarking</h3>
+          <p>The CLI runs a fixed number of frames and reports wall time, frames per second and
+            the emulated cycle count. Results are hardware-specific, so the project publishes
+            methodology and commands rather than a single headline number.</p>
+<pre><code>cargo build --release -p sf-cli
+./target/release/snesforge-cli benchmark game.sfc --frames 3600 --json
+
+# Compare interpreter with recompiler
+./target/release/snesforge-cli benchmark game.sfc --frames 3600 --no-recompiler</code></pre>
+          <p class="muted small">Report a benchmark with the commit hash, CPU model, operating
+            system and the exact command line. Benchmarks that do not specify all four are not
+            comparable.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="web" class="section section-alt" aria-labelledby="web-title">
+      <div class="wrap split">
+        <div>
+          <p class="eyebrow">Web player</p>
+          <h2 id="web-title">Runs in the browser, when built</h2>
+          <p>The web target compiles the emulation core to WebAssembly and renders through a canvas
+            with Web Audio output. The player page only enables itself when a build is present; the
+            site never ships a ROM and never claims a missing build works.</p>
+          <p>
+            <a class="btn btn-primary" href="play/">Open the web player</a>
+            <span class="chip chip-warn">Preview: requires the WASM build</span>
+          </p>
+          <p class="muted small">No external CDNs. The player and this page are served as static
+            files from GitHub Pages.</p>
+        </div>
+        <div class="code-card">
+          <div class="code-card-head">Build the web player locally</div>
+<pre><code>rustup target add wasm32-unknown-unknown
+cargo install wasm-pack
+wasm-pack build crates/sf-wasm \
+  --target web \
+  --out-dir ../../site/play/pkg
+python3 -m http.server 8000 -d site
+# open http://localhost:8000/play/</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="roadmap" class="section" aria-labelledby="roadmap-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Roadmap</p>
+          <h2 id="roadmap-title">Where the project is going</h2>
+          <p>The roadmap describes intent, not promises. Work is tracked in the repository issues;
+            items move when they are implemented and tested.</p>
+        </div>
+        <ol class="roadmap">
+          <li class="roadmap-item done">
+            <span class="roadmap-state">Shipped</span>
+            <h3>Core and desktop frontend</h3>
+            <p>65816, PPU, DMA/HDMA, LoROM/HiROM/ExHiROM, SRAM, save states, two-player input and
+              a minifb window. APU sound output is next.</p>
+          </li>
+          <li class="roadmap-item done">
+            <span class="roadmap-state">Shipped</span>
+            <h3>Recompiler and CLI</h3>
+            <p>Block discovery and C99 translation with interpreter fallback, plus a headless
+              runner, benchmark harness and disassembler.</p>
+          </li>
+          <li class="roadmap-item active">
+            <span class="roadmap-state">In progress</span>
+            <h3>Distribution and mobile</h3>
+            <p>Reproducible release builds for Linux, Windows, macOS and Android, a signed-build
+              pathway, and a polished web player.</p>
+          </li>
+          <li class="roadmap-item">
+            <span class="roadmap-state">Planned</span>
+            <h3>Accuracy and compatibility</h3>
+            <p>Broader test-ROM coverage, timing edge cases, more mapper variants and a public
+              compatibility list generated from automated runs.</p>
+          </li>
+          <li class="roadmap-item">
+            <span class="roadmap-state">Considering</span>
+            <h3>Optional extras</h3>
+            <p>Shader presets, rewind buffers, netplay and additional coprocessor support. These
+              are under evaluation and may change.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="faq" class="section section-alt" aria-labelledby="faq-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">FAQ</p>
+          <h2 id="faq-title">Questions people actually ask</h2>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>Does snesforge include games or ROMs?</summary>
+            <p>No. snesforge is an emulator only. No ROMs, BIOS files or copyrighted game data are
+              included in the source tree or in any package. You must supply your own legally
+              obtained game images. The <a href="legal.html">legal page</a> explains the policy in
+              full.</p>
+          </details>
+          <details>
+            <summary>Which file formats are supported?</summary>
+            <p>LoROM, HiROM and ExHiROM images as <code>.sfc</code> or <code>.smc</code>. A 512-byte
+              copier header on <code>.smc</code> files is detected and stripped automatically.
+              Compressed archives and interleaved formats are not read directly; extract them
+              first.</p>
+          </details>
+          <details>
+            <summary>Do I need a BIOS file?</summary>
+            <p>No. The Super Nintendo has no required external BIOS for the emulated software; the
+              core initialises the hardware state itself.</p>
+          </details>
+          <details>
+            <summary>How accurate is it?</summary>
+            <p>The core targets accuracy and is tested against public test ROMs, but it is not
+              certified as hardware-perfect. The recompiler is an optimisation and falls back to
+              the interpreter for blocks it cannot translate, so compatibility does not depend on
+              translation success. Please report regressions with the ROM's public test case or a
+              legal homebrew reproduction.</p>
+          </details>
+          <details>
+            <summary>Why does my operating system warn about the download?</summary>
+            <p>Release binaries are not code-signed or notarised yet, so Windows SmartScreen and
+              macOS Gatekeeper warn on first launch. Verify the SHA-256 checksum published with the
+              release, then use the operating system's confirmation flow described in the install
+              section. Never bypass a warning for a file whose checksum you have not verified.</p>
+          </details>
+          <details>
+            <summary>Where are saves stored?</summary>
+            <p>Battery-backed cartridge RAM is written as <code>.srm</code> beside the ROM by
+              default. Save states use an <code>.state</code> file and are versioned; a state from
+              an incompatible core version is rejected with a message rather than loaded
+              incorrectly. The CLI and desktop app share the same formats.</p>
+          </details>
+          <details>
+            <summary>Does the web player work right now?</summary>
+            <p>Only if a WebAssembly build has been published with the site. The
+              <a href="play/">player page</a> checks for the build and tells you the truth either
+              way. You can always build it locally with the commands in the web player section.</p>
+          </details>
+          <details>
+            <summary>Which gamepads are supported?</summary>
+            <p>Controllers that the operating system exposes as a standard gamepad work, including
+              common USB and Bluetooth pads. Player 1 and player 2 are assigned in connection
+              order. Remap buttons in the configuration file if the defaults do not fit.</p>
+          </details>
+          <details>
+            <summary>How do I build from source?</summary>
+            <p>Install a Rust toolchain (1.80 or newer). Then:</p>
+<pre><code>cargo build --release -p sf-frontend
+cargo run --release -p sf-cli -- --help</code></pre>
+            <p>Linux additionally needs the X11 and XKB development headers minifb links against.
+              The CI workflow lists the exact packages used for release builds.</p>
+          </details>
+          <details>
+            <summary>What licence applies?</summary>
+            <p>snesforge is free software under the GNU General Public License, version 3 or later
+              (GPL-3.0-or-later). You may redistribute and modify it under the same licence. See
+              the <a href="legal.html">legal page</a> and the <code>LICENSE</code> file in the
+              repository.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section cta-final" aria-labelledby="cta-title">
+      <div class="wrap cta-inner">
+        <h2 id="cta-title">Read the core. Run the games.</h2>
+        <p>Source, issues and releases live on GitHub. Contributions and reproducible bug reports
+          are welcome.</p>
+        <p class="cta-actions">
+          <a class="btn btn-primary" href="#download">Download snesforge</a>
+          <a class="btn" href="https://github.com/BJZR/snesforge" rel="noopener">Star on GitHub</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">snesforge</span>
+        <p class="muted small">A SNES emulator with a native recompiler. Written in Rust by BJZR.</p>
+      </div>
+      <nav aria-label="Footer">
+        <ul class="footer-links">
+          <li><a href="https://github.com/BJZR/snesforge" rel="noopener">Source</a></li>
+          <li><a href="https://github.com/BJZR/snesforge/releases" rel="noopener">Releases</a></li>
+          <li><a href="https://github.com/BJZR/snesforge/issues" rel="noopener">Issues</a></li>
+          <li><a href="play/">Web player</a></li>
+          <li><a href="legal.html">Legal</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="wrap footer-bottom">
+      <p class="muted small">&copy; 2026 BJZR and contributors. Licensed under GPL-3.0-or-later.</p>
+      <p class="muted small">Not affiliated with Nintendo. Super Nintendo and SNES are trademarks of
+        Nintendo. No ROMs are distributed.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# Gradle
+.gradle/
+build/
+local.properties
+
+# Android Studio and IntelliJ
+.idea/
+*.iml
+captures/
+
+# Native build output. The shared objects are copied here by the
+# cargoNdkBuild task; they are build artifacts, not sources.
+app/src/main/jniLibs/
+jni/target/

@@ -1,0 +1,17 @@
+[package]
+name = "sf-frontend"
+description = "snesforge desktop frontend"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "snesforge"
+path = "src/main.rs"
+
+[dependencies]
+sf-core.workspace = true
+minifb = "0.27"

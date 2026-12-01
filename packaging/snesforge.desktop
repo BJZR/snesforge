@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.5
+Type=Application
+Name=snesforge
+GenericName=SNES Emulator
+Comment=A SNES emulator with a native recompiler
+Exec=snesforge %f
+TryExec=snesforge
+Icon=snesforge
+Terminal=false
+Categories=Game;Emulator;
+Keywords=SNES;Super Nintendo;Super Famicom;emulator;recompiler;
+StartupNotify=true
+StartupWMClass=snesforge

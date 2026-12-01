@@ -1,0 +1,31 @@
+# Rust
+/target
+**/target
+*.profraw
+
+# Packaging and release output
+/dist
+/.cache
+
+# Generated web player bundle (built by wasm-pack in CI)
+/site/play/pkg
+
+# Android / Gradle
+/android/.gradle
+/android/build
+/android/app/build
+/android/local.properties
+/android/.idea
+*.apk
+*.aab
+
+# Emulator scratch output
+*.ppm
+*.state
+*.srm
+
+# Editors and OS cruft
+.DS_Store
+.idea/
+.vscode/
+*.swp

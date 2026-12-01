@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web player - snesforge</title>
+  <meta name="description" content="Run snesforge in the browser with WebAssembly. The player loads only when a WASM build has been published.">
+  <meta name="theme-color" content="#0a0c11">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../" aria-label="snesforge home">
+        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <rect x="2" y="2" width="44" height="44" rx="11" fill="#141824" stroke="#8fb0ff" stroke-width="2"/>
+          <path d="M15 17h18a5 5 0 0 1 5 5v7a5 5 0 0 1-9 3l-2-3H21l-2 3a5 5 0 0 1-9-3v-7a5 5 0 0 1 5-5Z" fill="none" stroke="#8fb0ff" stroke-width="1.8"/>
+          <circle cx="17.5" cy="23" r="2.4" fill="#dbe4ff"/>
+          <circle cx="31" cy="22" r="1.5" fill="#dbe4ff"/>
+          <circle cx="35" cy="26" r="1.5" fill="#dbe4ff"/>
+          <circle cx="31" cy="30" r="1.5" fill="#dbe4ff"/>
+          <circle cx="27" cy="26" r="1.5" fill="#dbe4ff"/>
+        </svg>
+        <span>snesforge</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="../">Home</a>
+        <a href="../#download">Download</a>
+        <a href="../legal.html">Legal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <div class="wrap">
+      <p class="eyebrow">Web player</p>
+      <h1>snesforge in the browser</h1>
+      <p class="lede">The same emulation core compiled to WebAssembly. Your ROM stays in this tab;
+        nothing is uploaded. The player only activates when a build is present.</p>
+
+      <p id="player-status" class="status" role="status" aria-live="polite">Checking for a WebAssembly build...</p>
+
+      <div class="player-shell" id="player-shell" hidden>
+        <div class="player-canvas-wrap">
+          <canvas id="screen" width="256" height="240" aria-label="Emulator output"></canvas>
+        </div>
+
+        <div class="player-bar">
+          <label class="btn btn-primary" for="rom-input">Open ROM</label>
+          <input id="rom-input" class="sr-only" type="file" accept=".sfc,.smc,application/octet-stream">
+          <button id="save-state" class="btn" type="button" disabled>Save state</button>
+          <label class="btn" for="state-input">Load state</label>
+          <input id="state-input" class="sr-only" type="file" accept=".state">
+          <button id="reset" class="btn" type="button" disabled>Reset</button>
+        </div>
+
+        <p class="muted small" id="rom-label">No ROM loaded. Use a .sfc or .smc file you are legally
+          entitled to use.</p>
+      </div>
+
+      <div id="player-missing" class="fallback" hidden>
+        <h2>No web build is published</h2>
+        <p id="missing-reason">This page could not find the WebAssembly module. It deliberately stays
+          inert instead of showing a broken emulator.</p>
+        <p>Build it locally from the repository, then serve the site over HTTP:</p>
+<pre><code>rustup target add wasm32-unknown-unknown
+cargo install wasm-pack
+wasm-pack build crates/sf-wasm --target web --out-dir ../../site/play/pkg
+python3 -m http.server 8000 -d site
+# open http://localhost:8000/play/</code></pre>
+        <p class="muted small">Opening this page from <code>file://</code> cannot load a module.
+          Use a local server. The public site enables the player automatically when a build is
+          deployed under <code>play/pkg/</code>.</p>
+      </div>
+
+      <details id="player-help">
+        <summary>Controls and build contract</summary>
+        <div class="details-body">
+          <p>Keyboard: arrow keys for the D-pad, <kbd>Z</kbd> B, <kbd>X</kbd> A, <kbd>A</kbd> Y,
+            <kbd>S</kbd> X, <kbd>Q</kbd> L, <kbd>W</kbd> R, <kbd>Enter</kbd> Start,
+            <kbd>Right Shift</kbd> Select. A standard-mapping gamepad is also polled.</p>
+          <p>The player expects a wasm-pack <code>--target web</code> module that exports an
+            initialiser as the default export and a constructor named <code>SnesForge</code> (or
+            <code>Emulator</code>) with this surface:</p>
+<pre><code>load_rom(bytes: Uint8Array, name: string): void
+run_frame(): Uint8Array   // 256 * 240 * 4 RGBA bytes
+set_button(id: number, pressed: boolean): void
+save_state(): Uint8Array
+load_state(bytes: Uint8Array): void
+reset(): void</code></pre>
+          <p>Button ids follow the SNES controller order: 0 B, 1 Y, 2 Select, 3 Start, 4 Up, 5 Down,
+            6 Left, 7 Right, 8 A, 9 X, 10 L, 11 R.</p>
+          <p>If the module exists but does not expose this surface, the page reports the mismatch
+            instead of failing silently.</p>
+        </div>
+      </details>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-bottom">
+      <p class="muted small">&copy; 2026 BJZR and contributors. GPL-3.0-or-later.</p>
+      <p class="muted small"><a href="../legal.html">No ROMs are distributed.</a></p>
+    </div>
+  </footer>
+
+  <script type="module">
+    const BUILD_CANDIDATES = [
+      "./pkg/snesforge_wasm.js",
+      "./pkg/sf_wasm.js",
+      "./pkg/snesforge.js"
+    ];
+    const WIDTH = 256;
+    const HEIGHT = 240;
+    const FPS = 60;
+
+    const BUTTON = {
+      KeyZ: 0,
+      KeyA: 1,
+      ShiftRight: 2,
+      Enter: 3,
+      ArrowUp: 4,
+      ArrowDown: 5,
+      ArrowLeft: 6,
+      ArrowRight: 7,
+      KeyX: 8,
+      KeyS: 9,
+      KeyQ: 10,
+      KeyW: 11
+    };
+
+    const GAMEPAD_BUTTON = {
+      0: 0,  // south face -> B
+      1: 8,  // east face -> A
+      2: 1,  // west face -> Y
+      3: 9,  // north face -> X
+      4: 10, // left shoulder -> L
+      5: 11, // right shoulder -> R
+      8: 2,  // select
+      9: 3,  // start
+      12: 4,
+      13: 5,
+      14: 6,
+      15: 7
+    };
+
+    const statusEl = document.getElementById("player-status");
+    const shell = document.getElementById("player-shell");
+    const missing = document.getElementById("player-missing");
+    const missingReason = document.getElementById("missing-reason");
+    const canvas = document.getElementById("screen");
+    const romInput = document.getElementById("rom-input");
+    const stateInput = document.getElementById("state-input");
+    const saveButton = document.getElementById("save-state");
+    const resetButton = document.getElementById("reset");
+    const romLabel = document.getElementById("rom-label");
+
+    let engine = null;
+    let animationId = 0;
+    let lastTime = 0;
+    let accumulator = 0;
+    let romName = "game";
+    const pressed = new Set();
+    const gamepadState = new Map();
+
+    function setStatus(message, isError) {
+      statusEl.textContent = message;
+      statusEl.classList.toggle("is-error", Boolean(isError));
+      statusEl.hidden = !message;
+    }
+
+    function showMissing(reason) {
+      statusEl.hidden = true;
+      missing.hidden = false;
+      if (reason) missingReason.textContent = reason;
+    }
+
+    async function findBuild() {
+      for (const candidate of BUILD_CANDIDATES) {
+        try {
+          const response = await fetch(candidate, { method: "HEAD", cache: "no-store" });
+          if (response.ok) return candidate;
+        } catch (err) {
+          return null;
+        }
+      }
+      return null;
+    }
+
+    function button(id, down) {
+      if (!engine || typeof engine.set_button !== "function") return;
+      if (down) {
+        if (pressed.has(id)) return;
+        pressed.add(id);
+      } else {
+        if (!pressed.has(id)) return;
+        pressed.delete(id);
+      }
+      engine.set_button(id, down);
+    }
+
+    function onKey(event, down) {
+      const id = BUTTON[event.code];
+      if (id === undefined) return;
+      if (event.code === "ArrowUp" || event.code === "ArrowDown" ||
+          event.code === "ArrowLeft" || event.code === "ArrowRight") {
+        event.preventDefault();
+      }
+      if (down && event.repeat) return;
+      button(id, down);
+    }
+
+    function pollGamepad() {
+      if (!navigator.getGamepads || !engine) return;
+      const pads = navigator.getGamepads();
+      for (let index = 0; index < pads.length; index += 1) {
+        const pad = pads[index];
+        if (!pad || !pad.connected) continue;
+        const previous = gamepadState.get(index) || {};
+        Object.keys(GAMEPAD_BUTTON).forEach(function (key) {
+          const padButton = pad.buttons[Number(key)];
+          const down = Boolean(padButton && padButton.pressed);
+          if (previous[key] === down) return;
+          previous[key] = down;
+          button(GAMEPAD_BUTTON[key], down);
+        });
+        gamepadState.set(index, previous);
+      }
+    }
+
+    function draw(pixels) {
+      if (!pixels || pixels.length !== WIDTH * HEIGHT * 4) return;
+      const context = canvas.getContext("2d", { alpha: false });
+      if (!context) return;
+      const frame = context.createImageData(WIDTH, HEIGHT);
+      frame.data.set(pixels);
+      context.putImageData(frame, 0, 0);
+    }
+
+    function tick(now) {
+      if (!engine) return;
+      const elapsed = Math.min(now - lastTime, 100);
+      lastTime = now;
+      accumulator += elapsed;
+
+      const step = 1000 / FPS;
+      let steps = 0;
+      let pixels = null;
+      while (accumulator >= step && steps < 3) {
+        pixels = engine.run_frame();
+        accumulator -= step;
+        steps += 1;
+      }
+      if (accumulator > step * 3) accumulator = 0;
+
+      if (pixels) draw(pixels);
+      pollGamepad();
+      animationId = requestAnimationFrame(tick);
+    }
+
+    function start() {
+      if (animationId) return;
+      lastTime = performance.now();
+      accumulator = 0;
+      animationId = requestAnimationFrame(tick);
+    }
+
+    function stop() {
+      if (animationId) cancelAnimationFrame(animationId);
+      animationId = 0;
+    }
+
+    function stateFileName() {
+      const base = romName.replace(/\.(sfc|smc)$/i, "") || "game";
+      return base + ".state";
+    }
+
+    function download(bytes, name) {
+      const copy = new Uint8Array(bytes.length);
+      copy.set(bytes);
+      const blob = new Blob([copy], { type: "application/octet-stream" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    }
+
+    function enableControls(enabled) {
+      saveButton.disabled = !enabled;
+      resetButton.disabled = !enabled;
+    }
+
+    romInput.addEventListener("change", async function () {
+      const file = romInput.files && romInput.files[0];
+      romInput.value = "";
+      if (!file || !engine) return;
+      try {
+        const buffer = await file.arrayBuffer();
+        const bytes = new Uint8Array(buffer);
+        if (bytes.length < 0x8000) {
+          setStatus("That file is too small to be a SNES ROM image.", true);
+          return;
+        }
+        engine.load_rom(bytes, file.name);
+        romName = file.name;
+        romLabel.textContent = "Loaded " + file.name + " (" + Math.round(bytes.length / 1024) + " KB).";
+        setStatus("Running. Focus the page and use the keyboard or a gamepad.", false);
+        enableControls(true);
+        start();
+      } catch (err) {
+        setStatus("The ROM could not be loaded: " + (err && err.message ? err.message : "unknown error"), true);
+      }
+    });
+
+    stateInput.addEventListener("change", async function () {
+      const file = stateInput.files && stateInput.files[0];
+      stateInput.value = "";
+      if (!file || !engine) return;
+      try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        engine.load_state(bytes);
+        setStatus("State loaded from " + file.name + ".", false);
+      } catch (err) {
+        setStatus("That save state could not be loaded: " + (err && err.message ? err.message : "unknown error"), true);
+      }
+    });
+
+    saveButton.addEventListener("click", function () {
+      if (!engine) return;
+      try {
+        const bytes = engine.save_state();
+        if (!bytes || !bytes.length) throw new Error("the build returned an empty state");
+        download(bytes, stateFileName());
+        setStatus("State saved as " + stateFileName() + ".", false);
+      } catch (err) {
+        setStatus("The state could not be saved: " + (err && err.message ? err.message : "unknown error"), true);
+      }
+    });
+
+    resetButton.addEventListener("click", function () {
+      if (!engine || typeof engine.reset !== "function") return;
+      engine.reset();
+      setStatus("Console reset.", false);
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (!engine) return;
+      onKey(event, true);
+    });
+
+    document.addEventListener("keyup", function (event) {
+      if (!engine) return;
+      onKey(event, false);
+    });
+
+    window.addEventListener("blur", function () {
+      pressed.forEach(function (id) {
+        if (engine && typeof engine.set_button === "function") engine.set_button(id, false);
+      });
+      pressed.clear();
+    });
+
+    async function boot() {
+      const build = await findBuild();
+      if (!build) {
+        showMissing("No WebAssembly module was found under play/pkg/. Build it with wasm-pack, or serve the site from a checkout that includes a build.");
+        return;
+      }
+
+      try {
+        const module = await import(build);
+        if (typeof module.default === "function") {
+          await module.default();
+        }
+        const Engine = module.SnesForge || module.Emulator;
+        if (typeof Engine !== "function") {
+          showMissing("A build exists at " + build + " but it does not export a SnesForge or Emulator constructor. Rebuild with the interface described below.");
+          return;
+        }
+
+        engine = new Engine();
+        if (typeof engine.load_rom !== "function" || typeof engine.run_frame !== "function") {
+          engine = null;
+          showMissing("The build at " + build + " does not expose load_rom and run_frame. Rebuild against the current player interface.");
+          return;
+        }
+
+        shell.hidden = false;
+        enableControls(false);
+        setStatus("Web build loaded. Open a ROM you are entitled to use.", false);
+        start();
+      } catch (err) {
+        showMissing("The build was found but failed to start: " + (err && err.message ? err.message : "unknown error") + ". Check the browser console and rebuild with wasm-pack.");
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>

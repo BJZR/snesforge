@@ -1,0 +1,16 @@
+[package]
+name = "sf-core"
+description = "SNES hardware core: 65C816 CPU, PPU, APU, DMA/HDMA, cartridge mapping"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+
+[features]
+default = []
+# Emit a running trace of executed instructions to stderr (very slow, debugging only).
+trace = []

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">snesforge</string>
+
+    <string name="open_rom">Open ROM</string>
+    <string name="save_state">Save state</string>
+    <string name="load_state">Load state</string>
+    <string name="emulator_surface_description">SNES emulator video output</string>
+
+    <string name="status_ready">Ready. Open a .sfc or .smc ROM.</string>
+    <string name="status_no_native">Native core not built. Run the cargoNdkBuild task, then reinstall.</string>
+    <string name="status_not_rom">Choose a .sfc or .smc ROM image.</string>
+    <string name="status_loading">Loading %1$s...</string>
+    <string name="status_loaded">Loaded %1$s (%2$d KB)</string>
+    <string name="status_rejected">The core rejected %1$s.</string>
+    <string name="status_load_failed">Could not load the ROM: %1$s</string>
+    <string name="status_rom_too_small">That file is too small to be a SNES ROM image.</string>
+    <string name="status_rom_too_large">That ROM is larger than the emulator accepts.</string>
+    <string name="status_no_rom">Open a ROM before using save states.</string>
+
+    <string name="status_state_empty">The core returned an empty save state.</string>
+    <string name="status_state_saved">State saved as %1$s</string>
+    <string name="status_state_save_failed">Could not save the state: %1$s</string>
+    <string name="status_state_loaded">State loaded from %1$s</string>
+    <string name="status_state_missing">No save state for %1$s yet.</string>
+    <string name="status_state_invalid">The core rejected the state in %1$s.</string>
+    <string name="status_state_load_failed">Could not load the state: %1$s</string>
+
+    <string name="unknown_error">unknown error</string>
+</resources>

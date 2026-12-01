@@ -1,0 +1,33 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/sf-core",
+    "crates/sf-recomp",
+    "crates/sf-cli",
+    "crates/sf-frontend",
+]
+exclude = ["crates/sf-wasm", "android"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+license = "GPL-3.0-or-later"
+authors = ["BJZR"]
+repository = "https://github.com/BJZR/snesforge"
+homepage = "https://github.com/BJZR/snesforge"
+
+[workspace.dependencies]
+sf-core = { path = "crates/sf-core" }
+sf-recomp = { path = "crates/sf-recomp" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+panic = "abort"
+strip = "debuginfo"
+
+[profile.bench]
+inherits = "release"
+debug = true
