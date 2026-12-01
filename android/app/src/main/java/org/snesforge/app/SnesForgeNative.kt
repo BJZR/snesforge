@@ -29,6 +29,8 @@ object SnesForgeNative {
 
     external fun nativeLoadState(state: ByteArray): Boolean
 
+    external fun nativeReset()
+
     /** Button ids follow the SNES controller order and match the web player. */
     object Button {
         const val B = 0

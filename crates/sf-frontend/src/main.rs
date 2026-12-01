@@ -44,6 +44,15 @@ fn main() {
             std::process::exit(1);
         }
     };
+    let srm_path = Path::new(rom_path).with_extension("srm");
+    if sys.bus.cart.has_battery {
+        if let Ok(srm) = std::fs::read(&srm_path) {
+            let len = srm.len().min(sys.bus.cart.sram.len());
+            sys.bus.cart.sram[..len].copy_from_slice(&srm[..len]);
+            sys.bus.cart.sram_dirty = false;
+            println!("loaded {}", srm_path.display());
+        }
+    }
     let info = sys.info();
     println!(
         "{} | {:?} | {} KiB ROM | {} KiB SRAM",

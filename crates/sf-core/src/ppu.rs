@@ -112,8 +112,10 @@ impl Ppu {
             0x02 => self.oam_addr = (self.oam_addr & 0x100) | val as u16,
             0x03 => self.oam_addr = (self.oam_addr & 0xFF) | (((val & 1) as u16) << 8),
             0x04 => {
-                self.oam[self.oam_addr as usize & 0x3FF] = val;
-                self.oam_addr = (self.oam_addr + 1) & 0x3FF;
+                // OAM is 544 bytes: 512 low-table bytes plus the 32-byte high
+                // table. $2104 reaches all of it and the address wraps at 0x220.
+                self.oam[(self.oam_addr as usize) % 0x220] = val;
+                self.oam_addr = (self.oam_addr + 1) % 0x220;
             }
             0x05..=0x0C => self.regs[a] = val,
             0x0D..=0x14 => {
@@ -279,9 +281,18 @@ impl Ppu {
         let vofs = self.bg_vofs[bg] as usize;
         let big_tiles = mode == 1 && bg < 2;
 
+        // $2106: low nibble is the block size minus one, high nibble enables
+        // mosaic per BG. Sampling one pixel per block is what makes a scanline
+        // renderer produce real blocks instead of smeared edges.
+        let mosaic = self.regs[0x06];
+        let block = (mosaic & 0x0F) as usize + 1;
+        let mosaic_on = (mosaic >> (4 + bg)) & 1 != 0;
+
         for x in 0..SCREEN_W {
-            let sx = (x + hofs) & 0x3FF;
-            let sy = (y + vofs) & 0x3FF;
+            let sample_x = if mosaic_on { x - x % block } else { x };
+            let sample_y = if mosaic_on { y - y % block } else { y };
+            let sx = (sample_x + hofs) & 0x3FF;
+            let sy = (sample_y + vofs) & 0x3FF;
             let mut tx = sx >> 3;
             let mut ty = sy >> 3;
             let quadrant = match screen_size {

@@ -194,3 +194,16 @@ pub extern "system" fn Java_org_snesforge_app_SnesForgeNative_nativeLoadState(
     }))
     .unwrap_or(JNI_FALSE)
 }
+
+#[no_mangle]
+pub extern "system" fn Java_org_snesforge_app_SnesForgeNative_nativeReset(
+    _env: JNIEnv,
+    _this: JObject,
+) {
+    let _ = catch_unwind(AssertUnwindSafe(|| {
+        let mut state = runtime();
+        if let Some(backend) = state.backend.as_mut() {
+            backend.reset();
+        }
+    }));
+}

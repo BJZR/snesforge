@@ -106,7 +106,7 @@ export them in the Android workflow step.
 | `nativeRunFrame(IntArray)` | Run one frame into 256x224 ARGB pixels. |
 | `nativeSetButton(Int, Boolean)` | Press or release a SNES button. |
 | `nativeSaveState(): ByteArray?` | Serialise the machine. |
-| `nativeLoadState(ByteArray)` | Restore a state blob. |
+| `nativeLoadState(ByteArray)` | Restore a state blob. |\n| `nativeReset()` | Soft reset, keeping the ROM loaded. |
 
 The corresponding symbols in `jni/src/lib.rs` are named
 `Java_org_snesforge_app_SnesForgeNative_*`. Renaming the package or the object
